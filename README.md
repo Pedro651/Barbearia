@@ -17,7 +17,9 @@ A plataforma conta com uma vitrine de produtos, sistema de agendamento online, i
 - **Axios** — Comunicação entre frontend e backend.
 - **Stripe** — Integração com sistema de pagamentos online.
 - **Google reCAPTCHA** — Proteção contra bots e tentativas automatizadas.
-- **Nodemailer / SMTP** — Envio de notificações e códigos de autenticação por e-mail.
+- **Nodemailer / SMTP** — Envio de notificações, códigos de autenticação e links de recuperação de senha por e-mail.
+- **Redis** — Gerenciamento de dados temporários e códigos de autenticação.
+- **BullMQ** — Gerenciamento de filas para processamento de tarefas assíncronas.
 
 ## ✨ Funcionalidades
 
@@ -28,7 +30,8 @@ A plataforma conta com uma vitrine de produtos, sistema de agendamento online, i
 - Proteção de login com CAPTCHA.
 - Autenticação de dois fatores (2FA) por e-mail.
 - Recebimento de códigos de verificação por e-mail.
-- Recuperação e redefinição de senha.
+- **Recuperação de senha por e-mail, com envio de link para redefinição.**
+- Redefinição de senha por meio de token de recuperação.
 - Notificações por e-mail sobre eventos e atividades da conta.
 - Visualização dos serviços disponíveis.
 - Agendamento de serviços com barbeiros.
@@ -71,8 +74,9 @@ O painel administrativo possui uma área dedicada ao acompanhamento financeiro, 
 - CAPTCHA para proteção contra acessos automatizados.
 - Autenticação de dois fatores (2FA).
 - Envio de códigos de verificação por e-mail.
+- Recuperação de senha por e-mail através de link com token de validação.
+- Validação do token antes de permitir a redefinição da senha.
 - Notificações por e-mail relacionadas à segurança e à conta do usuário.
-- Recuperação e redefinição de senha.
 - Controle de acesso por níveis de permissão (ADMIN e CLIENTE).
 - Proteção de rotas administrativas.
 - Validação de dados no backend.
