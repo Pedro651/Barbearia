@@ -66,4 +66,17 @@ export class AuthController{
       return this.authService.deleteUser(id,tokenPayload)
     }
 
+    @Post("solicitar-email")
+    solicitarEmail(@Body("email") email: string) {
+      return this.authService.solicitaEmail(email);
+    }
+
+    @Post("redefinir-senha")
+    redefinirSenha(
+      @Body("token") token: string,
+      @Body("senha") senha: string,
+    ) {
+      return this.authService.redefinirSenha(token, senha);
+    }
+
 }

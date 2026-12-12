@@ -66,4 +66,13 @@ export class MailService {
       removeOnFail: false,
     });
   }
+  
+    async enviarEmailRecuperacao(email: string, token: string) {
+    const link = `http://localhost:3000/redefinir-senha?token=${token}`;
+
+    await this.mailQueue.add('send-password-reset', {
+      email,
+      link,
+    });
+  }
 }

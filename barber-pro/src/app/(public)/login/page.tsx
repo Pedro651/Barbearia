@@ -23,10 +23,7 @@ export default function AuthPage() {
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState("");
 
-  // ADICIONADO: armazena o token gerado pelo Google CAPTCHA.
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-
-  // ADICIONADO: permite controlar o componente CAPTCHA.
   const recaptchaRef = useRef<ReCAPTCHA>(null);
 
   async function handleSubmit(e: FormEvent) {
@@ -43,7 +40,6 @@ export default function AuthPage() {
       return;
     }
 
-    // ADICIONADO: impede o envio se o CAPTCHA não foi resolvido.
     if (!captchaToken) {
       setErro("Confirme que você não é um robô.");
       return;
@@ -53,19 +49,15 @@ export default function AuthPage() {
 
     try {
       if (isLogin) {
-        // Remove um desafio anterior.
         sessionStorage.removeItem("twoFactorChallengeId");
         sessionStorage.removeItem("twoFactorEmail");
 
         const resposta = await signIn({
           email: email.trim(),
           password,
-
-          // ADICIONADO: envia o token CAPTCHA para o AuthContext.
           captchaToken,
         });
 
-        // Confirma se o backend iniciou o 2FA.
         if (
           resposta?.twoFactorRequired === true &&
           resposta?.emailSent === true &&
@@ -77,13 +69,9 @@ export default function AuthPage() {
             resposta.challengeId
           );
 
-          sessionStorage.setItem(
-            "twoFactorEmail",
-            email.trim()
-          );
+          sessionStorage.setItem("twoFactorEmail", email.trim());
 
           setPassword("");
-
           router.push("/verificar-codigo");
           return;
         }
@@ -96,8 +84,6 @@ export default function AuthPage() {
           name: name.trim(),
           email: email.trim(),
           password,
-
-          // ADICIONADO: envia o token CAPTCHA no cadastro.
           captchaToken,
         });
 
@@ -117,8 +103,6 @@ export default function AuthPage() {
       );
     } finally {
       setLoading(false);
-
-      // ADICIONADO: invalida o token e reseta o CAPTCHA após a tentativa.
       setCaptchaToken(null);
       recaptchaRef.current?.reset();
     }
@@ -128,8 +112,6 @@ export default function AuthPage() {
     setIsLogin(login);
     setPassword("");
     setErro("");
-
-    // ADICIONADO: reseta o CAPTCHA ao trocar entre login e cadastro.
     setCaptchaToken(null);
     recaptchaRef.current?.reset();
   }
@@ -259,9 +241,20 @@ export default function AuthPage() {
               }}
               className="h-12 w-full rounded-md border border-neutral-200 bg-neutral-50 px-4 text-sm text-black placeholder:text-neutral-400 focus:border-black focus:bg-white focus:outline-none"
             />
+
+            {/* ADICIONADO: link para recuperação de senha. */}
+            {isLogin && (
+              <div className="flex justify-end">
+                <Link
+                  href="/esqueci-senha"
+                  className="text-xs font-semibold text-[#b89625] transition hover:text-black hover:underline"
+                >
+                  Esqueceu sua senha?
+                </Link>
+              </div>
+            )}
           </div>
 
-          {/* ADICIONADO: CAPTCHA do Google reCAPTCHA v2. */}
           <div className="flex justify-center">
             <ReCAPTCHA
               ref={recaptchaRef}

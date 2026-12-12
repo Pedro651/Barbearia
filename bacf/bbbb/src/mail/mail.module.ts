@@ -1,14 +1,14 @@
 
-import { Module } from '@nestjs/common';
-import { BullModule } from '@nestjs/bullmq';
+import { Module } from "@nestjs/common";
+import { BullModule } from "@nestjs/bullmq";
 
-import { MailService } from './mail.service.js';
-import { MailProcessor } from './mail.processor.js';
+import { MailService } from "./mail.service.js";
+import { MailProcessor } from "./mail.processor.js";
 
 @Module({
   imports: [
     BullModule.registerQueue({
-      name: 'mail',
+      name: "mail",
     }),
   ],
   providers: [
@@ -17,6 +17,7 @@ import { MailProcessor } from './mail.processor.js';
   ],
   exports: [
     MailService,
+    BullModule, // ADICIONADO
   ],
 })
 export class MailModule {}

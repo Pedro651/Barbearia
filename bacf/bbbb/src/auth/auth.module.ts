@@ -1,7 +1,7 @@
+
 import { Global, Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { JwtModule } from "@nestjs/jwt";
-import { BullModule } from "@nestjs/bullmq";
 
 import { HashingServiceProtocol } from "./hash/hashing.service.js";
 import { BcryptService } from "./hash/bcrypt.service.js";
@@ -10,7 +10,8 @@ import { AuthController } from "./auth.controller.js";
 import { PrismaModule } from "../prisma/prisma.module.js";
 import jwtConfig from "./config/jwt.config.js";
 import { TwoFactorService } from "./two-factor.service.js";
-import { MailProcessor } from "../mail/mail.processor.js";
+import { PasswordResetService } from "./password-reset.service.js";
+import { MailModule } from "../mail/mail.module.js"; // ADICIONADO
 
 @Global()
 @Module({
@@ -21,9 +22,7 @@ import { MailProcessor } from "../mail/mail.processor.js";
 
     JwtModule.registerAsync(jwtConfig.asProvider()),
 
-    BullModule.registerQueue({
-      name: "mail",
-    }),
+    MailModule, // ADICIONADO
   ],
 
   providers: [
@@ -32,8 +31,8 @@ import { MailProcessor } from "../mail/mail.processor.js";
       useClass: BcryptService,
     },
     AuthService,
+    PasswordResetService,
     TwoFactorService,
-    MailProcessor,
   ],
 
   exports: [

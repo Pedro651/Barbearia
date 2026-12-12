@@ -75,6 +75,54 @@ export class MailProcessor extends WorkerHost implements OnModuleInit {
 
         return { success: true };
       }
+      // 2. RECUPERAÇÃO DE SENHA
+      if (job.name === "send-password-reset") {
+        const { email, link } = job.data;
+
+        if (!email || !link) {
+          throw new Error("E-mail ou link não informado");
+        }
+
+        const resultado = await this.transporter.sendMail({
+          from: `"Soares Barbearia" <${process.env.SMTP_USER}>`,
+          to: email,
+          subject: "Recuperação de senha - Soares Barbearia",
+
+          html: `
+            <div style="font-family: Arial; padding: 20px;">
+              <h2>Recuperação de senha</h2>
+
+              <p>Recebemos uma solicitação para redefinir sua senha.</p>
+
+              <p>Clique no botão abaixo para cadastrar uma nova senha:</p>
+
+              <a
+                href="${link}"
+                style="
+                  display: inline-block;
+                  padding: 12px 20px;
+                  background: #d4af37;
+                  color: #000;
+                  text-decoration: none;
+                  border-radius: 5px;
+                  font-weight: bold;
+                "
+              >
+                Redefinir senha
+              </a>
+
+              <p>Este link expira em 15 minutos.</p>
+
+              <p>Se você não solicitou a recuperação, ignore este e-mail.</p>
+            </div>
+          `,
+        });
+
+        return {
+          success: true,
+          messageId: resultado.messageId,
+        };
+      }
 
       // 2. COMPRA OU AGENDAMENTO
       if (
@@ -154,5 +202,9 @@ export class MailProcessor extends WorkerHost implements OnModuleInit {
       // Permitir novas tentativas do BullMQ
       throw error;
     }
+
+    
   }
+
+  
 }

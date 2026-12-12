@@ -22,6 +22,9 @@ import { TwoFactorService } from "./two-factor.service.js";
 import { Queue, QueueEvents } from "bullmq";
 import { InjectQueue } from "@nestjs/bullmq";
 import bcrypt from "bcryptjs";
+import * as crypto from 'crypto';
+import { MailService } from "../mail/mail.service.js";
+import { PasswordResetService } from "./password-reset.service.js";
 
 export type LoginResult = {
   twoFactorRequired: true;
@@ -37,6 +40,7 @@ export class AuthService {
     private readonly hashinService: HashingServiceProtocol,
     private readonly twoFactor: TwoFactorService,
     private readonly jwt: JwtService,
+    private readonly mailService: MailService,
 
     @InjectQueue("mail")
     private readonly mailQueue: Queue,
@@ -45,6 +49,7 @@ export class AuthService {
     private readonly jwtConfiguration: ConfigType<typeof jwtConfig>,
 
     private readonly jwtService: JwtService,
+    private readonly passwordReset: PasswordResetService,
   ) {}
 
   async authenticate(singInDto: SignInDto) {
@@ -337,6 +342,56 @@ export class AuthService {
     
   }
 
-  
+   async solicitaEmail(email: string) {
+  const user = await this.prisma.user.findUnique({
+    where: { email },
+  });
+
+  if (!user || !user.active) {
+    return {
+      message: "Se o e-mail estiver cadastrado, você receberá um link.",
+    };
+  }
+
+  // Gerar e armazenar token no Redis
+  const token = await this.passwordReset.gerarToken(user.id);
+
+  // Enviar link por e-mail
+  await this.mailService.enviarEmailRecuperacao(email, token);
+
+  return {
+    message: "Se o e-mail estiver cadastrado, você receberá um link.",
+  };
+
 
 }
+async redefinirSenha(token: string, senha: string) {
+  // Validar token
+  const { userId, key } =
+    await this.passwordReset.validarToken(token);
+
+  // Criptografar nova senha
+  const senhaHash = await bcrypt.hash(senha, 10);
+
+  // Atualizar senha
+  await this.prisma.user.update({
+    where: { id: userId },
+    data: {
+      password: senhaHash,
+    },
+  });
+
+  // Invalidar token
+  await this.passwordReset.removerToken(key);
+
+  return {
+    message: "Senha redefinida com sucesso.",
+  };
+}
+
+
+}
+
+  
+
+
